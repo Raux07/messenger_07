@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rachel Motion Messenger</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/messenger.css" />
+    <link rel="stylesheet" href="css/minimal.css" />
+    <link rel="stylesheet" href="css/chats.css" />
+    <script src="js/session.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+  </head>
+  <body>
+    <div class="frame" id="frame">
+      <aside class="rail-left" aria-label="Controls">
+        <button class="settings" id="settings-btn" type="button" aria-label="Settings">
+          <span class="hamburger" aria-hidden="true"></span>
+          <span class="side-label">Settings</span>
+        </button>
+
+        <section class="account">
+          <span class="avatar avatar-sm" id="my-avatar">YO</span>
+          <span class="side-label">Account</span>
+        </section>
+
+        <button class="calls-nav" id="calls-nav" type="button" aria-label="Calls history">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>
+          <span class="caption">Calls</span>
+        </button>
+
+        <section class="meters" aria-label="Volume and brightness">
+          <button class="lock" type="button" aria-label="Quick screen lock" title="Lock and return to sign in">
+            <span class="lock-mark" aria-hidden="true"></span>
+          </button>
+          <label class="meter">
+            <span class="side-label">Volume</span>
+            <input id="volume-range" type="range" min="0" max="100" value="50" aria-label="Volume" />
+          </label>
+          <label class="meter">
+            <span class="side-label">Brightness</span>
+            <input id="brightness-range" type="range" min="0" max="100" value="100" aria-label="Brightness" />
+          </label>
+        </section>
+
+        <button class="glass" id="palette-btn" type="button" aria-label="Chat colors">
+          <span class="glass-mark" aria-hidden="true"></span>
+          <span class="caption">Colors</span>
+        </button>
+      </aside>
+
+      <aside class="connected-users chats-panel" aria-label="Chats">
+        <h1 class="app-title">Rachel Motion<span>Messenger</span></h1>
+
+        <div id="chats-view">
+          <div class="chats-head">
+            <h2>Chats</h2>
+            <button id="new-chat" class="new-chat" type="button">New chat</button>
+          </div>
+          <ul id="chat-list" class="chat-list"></ul>
+          <p id="chat-empty" class="chat-empty">
+            No chats yet. Press <strong>New chat</strong> and find someone by nickname.
+          </p>
+        </div>
+
+        <div id="find-panel" class="find-panel" hidden>
+          <div class="find-head">
+            <button id="find-back" class="icon-btn" type="button" aria-label="Back to chats">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 8 12l7.5 7.5-1.5 1.5L5 12l9-9z"/></svg>
+            </button>
+            <h2>New chat</h2>
+          </div>
+          <label class="visually-hidden" for="find-input">Search by nickname</label>
+          <input id="find-input" class="find-input" type="search" placeholder="Search by nickname" autocomplete="off" maxlength="20" />
+          <ul id="find-results" class="chat-list"></ul>
+          <p id="find-hint" class="chat-empty"></p>
+        </div>
+      </aside>
+
+      <section class="canvas" id="canvas">
+        <header class="peer" id="peer-bar" aria-label="Conversation">
+          <button id="back-btn" class="back-btn" type="button" aria-label="Back to chats">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 8 12l7.5 7.5-1.5 1.5L5 12l9-9z"/></svg>
+          </button>
+          <span class="avatar" id="peer-avatar">RM</span>
+          <div>
+            <strong id="peer-name">Rachel Motion Messenger</strong>
+            <span id="peer-status">Select a chat to start talking</span>
+          </div>
+        </header>
+
+        <div class="call-actions" id="call-actions" hidden>
+          <button class="video-tab" id="voice-call-btn" type="button" aria-label="Voice call" title="Voice call">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>
+          </button>
+          <button class="video-tab" id="video-call-btn" type="button" aria-label="Video call" title="Video call">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 8.5V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-1.5l5 3.5V5z"/></svg>
+          </button>
+        </div>
+
+        <div id="messages" class="messages" aria-label="Messages" aria-live="polite"></div>
+
+        <div class="dock" id="dock" aria-label="Composer" hidden>
+          <form class="composer" id="composer" action="#" method="get">
+            <label class="visually-hidden" for="message">Type a message</label>
+            <input id="message" name="message" type="text" placeholder="Type a message..." autocomplete="off" maxlength="2000" />
+            <button id="mic-btn" class="mic-btn" type="button" aria-label="Record a voice message" title="Record a voice message">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>
+            </button>
+            <button id="send-msg" class="send" type="submit">Send</button>
+          </form>
+
+          <div class="composer recording" id="rec-bar" role="group" aria-label="Recording a voice message" hidden>
+            <button id="rec-cancel" class="rec-cancel" type="button" aria-label="Cancel recording" title="Cancel">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+            </button>
+            <span class="rec-dot" aria-hidden="true"></span>
+            <span id="rec-time" class="rec-time">0:00</span>
+            <div id="rec-wave" class="rec-wave" aria-hidden="true"></div>
+            <button id="rec-send" class="send" type="button">Send</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="panel-scrim" id="panel-scrim"></div>
+
+      <aside class="side-panel" id="settings-panel" aria-label="Settings" aria-hidden="true">
+        <div class="panel-head">
+          <h2>Settings</h2>
+          <button class="icon-btn" id="settings-close" type="button" aria-label="Close settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7 4.3 4.3l6.3 6.3 6.3-6.3z" transform="translate(1 0)"/></svg></button>
+        </div>
+        <div class="panel-body">
+          <section class="set-profile">
+            <span class="avatar" id="set-avatar">YO</span>
+            <div><strong id="set-name">You</strong><span>Signed in</span></div>
+          </section>
+
+          <section class="set-group">
+            <h3>Text size</h3>
+            <div class="seg" role="radiogroup" aria-label="Text size">
+              <button type="button" role="radio" data-size="small" aria-checked="false">Small</button>
+              <button type="button" role="radio" data-size="medium" aria-checked="true">Medium</button>
+              <button type="button" role="radio" data-size="large" aria-checked="false">Large</button>
+            </div>
+          </section>
+
+          <section class="set-group">
+            <h3>Sounds</h3>
+            <label class="switch">
+              <input type="checkbox" id="set-sounds" checked />
+              <span class="switch-track" aria-hidden="true"></span>
+              <span>Sound for new messages</span>
+            </label>
+            <p class="set-note">Volume is set with the slider on the left.</p>
+          </section>
+
+          <section class="set-group">
+            <h3>Notifications</h3>
+            <label class="switch">
+              <input type="checkbox" id="set-push" />
+              <span class="switch-track" aria-hidden="true"></span>
+              <span>Notify me when the site is closed</span>
+            </label>
+            <label class="switch">
+              <input type="checkbox" id="set-push-text" />
+              <span class="switch-track" aria-hidden="true"></span>
+              <span>Show the message text in notifications</span>
+            </label>
+            <p class="set-note" id="push-note">A notification with a sound appears when someone writes to you while this site is closed or in the background.</p>
+            <button class="signout" id="push-test" type="button" hidden>Show a test notification</button>
+          </section>
+
+          <button class="signout" id="set-signout" type="button">Sign out</button>
+        </div>
+      </aside>
+
+      <aside class="side-panel" id="calls-panel" aria-label="Calls" aria-hidden="true">
+        <div class="panel-head">
+          <h2>Calls</h2>
+          <button class="icon-btn" id="calls-close" type="button" aria-label="Close calls"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7 4.3 4.3l6.3 6.3 6.3-6.3z" transform="translate(1 0)"/></svg></button>
+        </div>
+        <div class="panel-body">
+          <ul id="calls-list" class="call-list"></ul>
+          <p id="calls-empty" class="chat-empty">No calls yet. Open a chat and press the phone or camera button.</p>
+        </div>
+      </aside>
+
+      <aside class="side-panel" id="palette-panel" aria-label="Chat colors" aria-hidden="true">
+        <div class="panel-head">
+          <h2>Chat colors</h2>
+          <button class="icon-btn" id="palette-close" type="button" aria-label="Close chat colors"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7 4.3 4.3l6.3 6.3 6.3-6.3z" transform="translate(1 0)"/></svg></button>
+        </div>
+        <div class="panel-body">
+          <section class="set-group">
+            <h3>Themes</h3>
+            <div class="theme-grid" id="theme-grid" role="radiogroup" aria-label="Themes"></div>
+          </section>
+
+          <section class="set-group">
+            <h3>Make your own</h3>
+            <label class="color-row"><span>Background</span><input type="color" id="pick-bg" value="#020a2f" /></label>
+            <label class="color-row"><span>Panels and bubbles</span><input type="color" id="pick-panel" value="#122c4d" /></label>
+            <label class="color-row"><span>Accent (buttons, your messages)</span><input type="color" id="pick-accent" value="#689691" /></label>
+            <p class="set-note">Dark colors work best. A color that is too light is darkened automatically so the text stays readable.</p>
+          </section>
+
+          <button class="signout" id="palette-reset" type="button">Back to the original colors</button>
+        </div>
+      </aside>
+
+      <div class="call-screen" id="call-screen" role="dialog" aria-modal="true" aria-label="Call" hidden>
+        <video id="remote-video" class="remote-video" autoplay playsinline></video>
+        <div class="call-center">
+          <span class="call-avatar" id="call-avatar">RM</span>
+          <h2 id="call-name">Name</h2>
+          <p id="call-status" aria-live="polite">Calling…</p>
+        </div>
+        <video id="local-video" class="local-video" autoplay playsinline muted hidden></video>
+        <div class="call-controls">
+          <button id="call-mute" class="call-btn" type="button" aria-pressed="false" aria-label="Mute microphone" hidden>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>
+          </button>
+          <button id="call-cam" class="call-btn" type="button" aria-pressed="false" aria-label="Turn camera off" hidden>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 8.5V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-1.5l5 3.5V5z"/></svg>
+          </button>
+          <button id="call-accept" class="call-btn accept" type="button" aria-label="Accept call" hidden>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>
+          </button>
+          <button id="call-end" class="call-btn end" type="button" aria-label="End call">
+            <svg class="icon hangup" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" hidden></div>
+
+    <script>
+      (() => {
+        // ---------- Session: set by the sign in screen ----------
+        const token = RMSession.token()
+        const me = RMSession.user()
+        if (!token || !me) {
+          location.replace('index.html')
+          return
+        }
+
+        const $ = (sel) => document.querySelector(sel)
+        const frame = $('#frame')
+        const chatListEl = $('#chat-list')
+        const chatEmptyEl = $('#chat-empty')
+        const chatsView = $('#chats-view')
+        const findPanel = $('#find-panel')
+        const findInput = $('#find-input')
+        const findResultsEl = $('#find-results')
+        const findHint = $('#find-hint')
+        const messagesEl = $('#messages')
+        const dock = $('#dock')
+        const composer = $('#composer')
+        const input = $('#message')
+        const peerAvatar = $('#peer-avatar')
+        const peerName = $('#peer-name')
+        const peerStatus = $('#peer-status')
+        const callActions = $('#call-actions')
+        const toastEl = $('#toast')
+        const micBtn = $('#mic-btn')
+        const recBar = $('#rec-bar')
+        const recTime = $('#rec-time')
+        const recWave = $('#rec-wave')
+
+        const state = {
+          chats: new Map(),   // peer -> { peer, last, unread }
+          online: new Set(),  // nicknames that are online now
+          active: null,       // peer of the open conversation
+          msgs: [],
+          seen: new Set(),    // ids of messages already on screen
+          typing: new Map(),  // nickname -> { kind: 'text' | 'voice' }
+          sounds: true
+        }
+
+        $('#my-avatar').textContent = me.slice(0, 2).toUpperCase()
+        $('#my-avatar').title = me
+
+        // ---------- Helpers ----------
+        const make = (tag, cls, text) => {
+          const e = document.createElement(tag)
+          if (cls) e.className = cls
+          if (text !== undefined) e.textContent = text
+          return e
+        }
+
+        const initials = (name) => name.slice(0, 2).toUpperCase()
+        const pad = (n) => String(n).padStart(2, '0')
+        const clock = (ts) => {
+          const d = new Date(ts)
+          return `${pad(d.getHours())}:${pad(d.getMinutes())}`
+        }
+        const startOfDay = (ts) => { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime() }
+        const DAY = 86400000
+        const fmtDur = (sec) => {
+          const s = Math.max(0, Math.round(sec))
+          return `${Math.floor(s / 60)}:${pad(s % 60)}`
+        }
+
+        const dayLabel = (ts) => {
+          const diff = startOfDay(Date.now()) - startOfDay(ts)
+          if (diff === 0) return 'Today'
+          if (diff === DAY) return 'Yesterday'
+          const d = new Date(ts)
+          return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`
+        }
+
+        const listTime = (ts) => {
+          const diff = startOfDay(Date.now()) - startOfDay(ts)
+          if (diff === 0) return clock(ts)
+          if (diff === DAY) return 'Yesterday'
+          const d = new Date(ts)
+          return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}`
+        }
+
+        let toastTimer = null
+        const toast = (text, ms = 4000) => {
+          toastEl.textContent = text
+          toastEl.hidden = false
+          clearTimeout(toastTimer)
+          if (ms) toastTimer = setTimeout(() => { toastEl.hidden = true }, ms)
+        }
+
+        const updateTitle = () => {
+          let total = 0
+          state.chats.forEach((c) => { total += c.unread })
+          document.title = (total ? `(${total}) ` : '') + 'Rachel Motion Messenger'
+        }
+
+        // ---------- Socket ----------
+        const socket = io({ auth: { token } })
+
+        // Session missing or expired: back to the sign in screen.
+        socket.on('connect_error', () => {
+          RMSession.clear()
+          location.replace('index.html')
+        })
+
+        // ---------- Chat list ----------
+        const avatarEl = (name) => {
+          const a = make('span', 'chat-avatar' + (state.online.has(name) ? ' is-online' : ''), initials(name))
+          a.dataset.user = name
+          return a
+        }
+
+        const renderChats = () => {
+          chatListEl.replaceChildren()
+          const list = [...state.chats.values()].sort((a, b) => b.last.id - a.last.id)
+          chatEmptyEl.hidden = list.length > 0
+
+          list.forEach((c) => {
+            const li = make('li')
+            const btn = make('button', 'chat-item' + (c.peer === state.active ? ' is-active' : ''))
+            btn.type = 'button'
+
+            const top = make('div', 'chat-top')
+            top.append(make('span', 'chat-name', c.peer), make('span', 'chat-time', listTime(c.last.ts)))
+
+            const bottom = make('div', 'chat-bottom')
+            const what = c.last.voice ? `Voice message · ${fmtDur(c.last.voice.duration)}` : c.last.text
+            const typ = state.typing.get(c.peer)
+            const preview = typ
+              ? (typ.kind === 'voice' ? 'recording a voice message…' : 'typing…')
+              : (c.last.from === me ? 'You: ' : '') + what
+            bottom.append(make('span', 'chat-preview' + (typ ? ' is-typing' : ''), preview))
+            if (c.unread > 0) bottom.append(make('span', 'badge', c.unread > 99 ? '99+' : String(c.unread)))
+
+            const body = make('div', 'chat-body')
+            body.append(top, bottom)
+            btn.append(avatarEl(c.peer), body)
+            btn.addEventListener('click', () => openChat(c.peer))
+            li.append(btn)
+            chatListEl.append(li)
+          })
+          updateTitle()
+        }
+
+        const loadChats = () => {
+          socket.emit('chats:list', {}, (res) => {
+            if (!res || !res.ok) return
+            state.chats.clear()
+            res.chats.forEach((c) => {
+              state.chats.set(c.peer, { peer: c.peer, last: c.last, unread: c.unread })
+              if (c.online) state.online.add(c.peer); else state.online.delete(c.peer)
+            })
+            renderChats()
+          })
+        }
+
+        // ---------- Conversation ----------
+        const setHeader = () => {
+          if (!state.active) {
+            peerAvatar.textContent = 'RM'
+            peerName.textContent = 'Rachel Motion Messenger'
+            peerStatus.textContent = 'Select a chat to start talking'
+            peerStatus.classList.remove('is-typing')
+            callActions.hidden = true
+            return
+          }
+          peerAvatar.textContent = initials(state.active)
+          peerName.textContent = state.active
+          const t = state.typing.get(state.active)
+          peerStatus.textContent = t
+            ? (t.kind === 'voice' ? 'recording a voice message…' : 'typing…')
+            : state.online.has(state.active) ? 'Online' : 'Offline'
+          peerStatus.classList.toggle('is-typing', Boolean(t))
+          callActions.hidden = false
+        }
+
+        const scrollDown = () => { messagesEl.scrollTop = messagesEl.scrollHeight }
+
+        // ---------- Voice messages: playing ----------
+        const ICON_PLAY = '<svg class="icon i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'
+        const ICON_PAUSE = '<svg class="icon i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>'
+        const DEFAULT_PEAKS = [30, 55, 40, 75, 50, 90, 60, 35, 70, 45, 85, 55, 30, 65, 80, 45, 60, 95, 50, 35, 70, 55, 40, 75, 60, 30, 50, 85, 45, 65, 35, 55]
+
+        const voiceUrls = new Map() // message id -> address of the downloaded audio
+        let nowPlaying = null       // { id, audio, ui, dur }
+
+        const getVoiceUrl = async (id) => {
+          if (voiceUrls.has(id)) return voiceUrls.get(id)
+          const res = await fetch('/api/voice/' + id, { headers: { Authorization: 'Bearer ' + token } })
+          if (!res.ok) throw new Error('Could not load the voice message')
+          const url = URL.createObjectURL(await res.blob())
+          voiceUrls.set(id, url)
+          return url
+        }
+
+        const paintVoice = (ui, { playing = false, loading = false, progress = 0 }) => {
+          ui.btn.classList.toggle('is-playing', playing)
+          ui.btn.classList.toggle('is-loading', loading)
+          ui.btn.setAttribute('aria-label', playing ? 'Pause voice message' : 'Play voice message')
+          const done = Math.round(progress * ui.bars.length)
+          ui.bars.forEach((b, i) => b.classList.toggle('on', i < done))
+          ui.time.textContent = fmtDur(progress > 0 && progress < 1 ? progress * ui.dur : ui.dur)
+        }
+
+        function stopPlaying() {
+          if (!nowPlaying) return
+          nowPlaying.audio.pause()
+          paintVoice(nowPlaying.ui, {})
+          nowPlaying = null
+        }
+
+        const togglePlay = async (m, ui) => {
+          if (nowPlaying && nowPlaying.id === m.id) {
+            if (nowPlaying.audio.paused) nowPlaying.audio.play()
+            else nowPlaying.audio.pause()
+            return
+          }
+          stopPlaying()
+          paintVoice(ui, { loading: true })
+
+          let url
+          try {
+            url = await getVoiceUrl(m.id)
+          } catch (e) {
+            paintVoice(ui, {})
+            toast('Could not load the voice message.')
+            return
+          }
+
+          const audio = new Audio(url)
+          audio.volume = Number(volumeRange.value) / 100
+          const np = { id: m.id, audio, ui, dur: ui.dur }
+          nowPlaying = np
+
+          const ratio = () => Math.min(1, audio.currentTime / np.dur)
+          audio.addEventListener('play', () => paintVoice(ui, { playing: true, progress: ratio() }))
+          audio.addEventListener('timeupdate', () => paintVoice(ui, { playing: !audio.paused, progress: ratio() }))
+          audio.addEventListener('pause', () => { if (!audio.ended) paintVoice(ui, { progress: ratio() }) })
+          audio.addEventListener('ended', () => {
+            paintVoice(ui, {})
+            if (nowPlaying === np) nowPlaying = null
+          })
+          audio.play().catch(() => {
+            paintVoice(ui, {})
+            if (nowPlaying === np) nowPlaying = null
+            toast('Could not play the voice message.')
+          })
+        }
+
+        const voiceBubble = (m) => {
+          const b = make('div', 'bubble voice ' + (m.from === me ? 'outgoing' : 'incoming'))
+          const row = make('div', 'voice-msg')
+
+          const btn = make('button', 'voice-play')
+          btn.type = 'button'
+          btn.setAttribute('aria-label', 'Play voice message')
+          btn.innerHTML = ICON_PLAY + ICON_PAUSE
+
+          const peaks = m.voice.peaks && m.voice.peaks.length ? m.voice.peaks : DEFAULT_PEAKS
+          const wave = make('div', 'voice-wave')
+          const bars = peaks.map((p) => {
+            const bar = make('span')
+            bar.style.height = Math.max(12, Math.min(100, p)) + '%'
+            wave.append(bar)
+            return bar
+          })
+
+          const time = make('span', 'voice-time', fmtDur(m.voice.duration))
+          const ui = { btn, bars, time, dur: m.voice.duration }
+          btn.addEventListener('click', () => togglePlay(m, ui))
+
+          row.append(btn, wave, time)
+          b.append(row, make('span', 'time', clock(m.ts)))
+          return b
+        }
+
+        const bubble = (m) => {
+          if (m.voice) return voiceBubble(m)
+          const b = make('div', 'bubble ' + (m.from === me ? 'outgoing' : 'incoming'))
+          b.append(make('p', '', m.text), make('span', 'time', clock(m.ts)))
+          return b
+        }
+
+        let lastDay = null
+        const appendMessage = (m) => {
+          const day = startOfDay(m.ts)
+          if (day !== lastDay) {
+            messagesEl.append(make('div', 'day-sep', dayLabel(m.ts)))
+            lastDay = day
+          }
+          messagesEl.append(bubble(m))
+        }
+
+        const renderMessages = () => {
+          messagesEl.replaceChildren()
+          lastDay = null
+          if (!state.active) {
+            messagesEl.append(make('p', 'placeholder', 'Select a chat on the left, or press New chat to find someone.'))
+            return
+          }
+          if (!state.msgs.length) {
+            messagesEl.append(make('p', 'placeholder', `No messages yet. Say hi to ${state.active}!`))
+            return
+          }
+          state.msgs.forEach(appendMessage)
+          scrollDown()
+        }
+
+        const openChat = (peer) => {
+          cancelRecording()
+          stopPlaying()
+          state.active = peer
+          state.msgs = []
+          state.seen = new Set()
+          hideFind()
+          frame.classList.add('chat-open')
+          dock.hidden = false
+          setHeader()
+          messagesEl.replaceChildren(make('p', 'placeholder', 'Loading…'))
+
+          const chat = state.chats.get(peer)
+          if (chat) chat.unread = 0
+          renderChats()
+
+          socket.emit('chat:history', { peer }, (res) => {
+            if (state.active !== peer) return
+            if (!res || !res.ok) {
+              toast((res && res.error) || 'Could not load the conversation.')
+              return
+            }
+            if (res.online) state.online.add(peer); else state.online.delete(peer)
+            state.msgs = res.messages
+            state.seen = new Set(res.messages.map((m) => m.id))
+            setHeader()
+            renderMessages()
+          })
+          input.focus()
+        }
+
+        const closeChat = () => {
+          cancelRecording()
+          stopPlaying()
+          state.active = null
+          state.msgs = []
+          frame.classList.remove('chat-open')
+          dock.hidden = true
+          setHeader()
+          renderMessages()
+          renderChats()
+        }
+
+        $('#back-btn').addEventListener('click', closeChat)
+
+        // ---------- Sending ----------
+        composer.addEventListener('submit', (e) => {
+          e.preventDefault()
+          const text = input.value.trim()
+          if (!text || !state.active) return
+          input.value = ''
+          lastTypingSent = 0
+          socket.emit('chat:send', { to: state.active, text }, (res) => {
+            if (!res || !res.ok) {
+              toast((res && res.error) || 'Could not send the message.')
+              input.value = text
+            }
+          })
+        })
+
+        // Tell the other person that I am typing (at most every 2.5 s).
+        let lastTypingSent = 0
+        input.addEventListener('input', () => {
+          if (!state.active || !input.value.trim()) return
+          const now = Date.now()
+          if (now - lastTypingSent > 2500) {
+            lastTypingSent = now
+            socket.emit('chat:typing', { to: state.active, kind: 'text' })
+          }
+        })
+
+        // ---------- Incoming events ----------
+        const windowVisible = () => document.visibilityState === 'visible'
+
+        // ----- "typing…" from the other person (disappears after 3.5 s of silence) -----
+        const typingTimers = new Map()
+        const refreshTyping = (user) => {
+          renderChats()
+          if (state.active === user) setHeader()
+        }
+        const clearTyping = (user) => {
+          clearTimeout(typingTimers.get(user))
+          if (state.typing.delete(user)) refreshTyping(user)
+        }
+        socket.on('chat:typing', ({ from, kind }) => {
+          state.typing.set(from, { kind })
+          clearTimeout(typingTimers.get(from))
+          typingTimers.set(from, setTimeout(() => clearTyping(from), 3500))
+          refreshTyping(from)
+        })
+
+        socket.on('chat:message', (m) => {
+          const peer = m.from === me ? m.to : m.from
+          const incoming = m.from !== me
+          if (incoming) clearTyping(peer)
+          const viewing = state.active === peer && windowVisible()
+
+          let chat = state.chats.get(peer)
+          if (!chat) {
+            chat = { peer, last: m, unread: 0 }
+            state.chats.set(peer, chat)
+          }
+          chat.last = m
+          if (incoming && !viewing) chat.unread += 1
+
+          if (state.active === peer && !state.seen.has(m.id)) {
+            state.seen.add(m.id)
+            state.msgs.push(m)
+            if (state.msgs.length === 1) messagesEl.replaceChildren()
+            appendMessage(m)
+            scrollDown()
+            if (incoming && viewing) socket.emit('chat:read', { peer })
+          }
+
+          if (incoming) playPing()
+          renderChats()
+        })
+
+        socket.on('chat:unread', ({ peer, unread }) => {
+          const chat = state.chats.get(peer)
+          if (chat) {
+            chat.unread = unread
+            renderChats()
+          }
+        })
+
+        socket.on('presence:all', ({ users }) => {
+          state.online = new Set(users)
+          document.querySelectorAll('[data-user]').forEach((el) => {
+            el.classList.toggle('is-online', state.online.has(el.dataset.user))
+          })
+          setHeader()
+        })
+
+        socket.on('presence', ({ user, online }) => {
+          if (online) state.online.add(user); else state.online.delete(user)
+          document.querySelectorAll(`[data-user="${CSS.escape(user)}"]`).forEach((el) => {
+            el.classList.toggle('is-online', online)
+          })
+          if (state.active === user) setHeader()
+        })
+
+        document.addEventListener('visibilitychange', () => {
+          socket.emit('app:visibility', { visible: windowVisible() })
+          if (windowVisible() && state.active) {
+            const chat = state.chats.get(state.active)
+            if (chat && chat.unread) {
+              chat.unread = 0
+              renderChats()
+            }
+            socket.emit('chat:read', { peer: state.active })
+          }
+        })
+
+        // Connected (also after the connection drops and comes back).
+        // A link from a notification opens that conversation (index.html?chat=Mira -> chat.html?chat=Mira).
+        let pendingOpen = new URLSearchParams(location.search).get('chat')
+
+        socket.on('connect', () => {
+          toastEl.hidden = true
+          socket.emit('app:visibility', { visible: windowVisible() })
+          loadChats()
+          if (pendingOpen) {
+            const peer = pendingOpen
+            pendingOpen = null
+            history.replaceState(null, '', location.pathname)
+            openChat(peer)
+          } else if (state.active) {
+            openChat(state.active)
+          }
+        })
+        socket.on('disconnect', () => toast('Connection lost. Reconnecting…', 0))
+
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.addEventListener('message', (e) => {
+            if (e.data && e.data.type === 'open-chat' && e.data.peer) openChat(e.data.peer)
+          })
+        }
+
+        // ---------- New chat: find people by nickname ----------
+        function showFind() {
+          chatsView.hidden = true
+          findPanel.hidden = false
+          findInput.value = ''
+          findResultsEl.replaceChildren()
+          findHint.textContent = 'Type a nickname to find someone.'
+          findInput.focus()
+        }
+
+        function hideFind() {
+          findPanel.hidden = true
+          chatsView.hidden = false
+        }
+
+        $('#new-chat').addEventListener('click', showFind)
+        $('#find-back').addEventListener('click', hideFind)
+
+        let searchTimer = null
+        findInput.addEventListener('input', () => {
+          clearTimeout(searchTimer)
+          const q = findInput.value.trim()
+          if (!q) {
+            findResultsEl.replaceChildren()
+            findHint.textContent = 'Type a nickname to find someone.'
+            return
+          }
+          searchTimer = setTimeout(() => {
+            socket.emit('users:search', { q }, (res) => {
+              if (findInput.value.trim() !== q) return
+              findResultsEl.replaceChildren()
+              if (!res || !res.ok) {
+                findHint.textContent = (res && res.error) || 'Search failed. Try again.'
+                return
+              }
+              findHint.textContent = res.users.length ? '' : 'Nobody found with that nickname.'
+              res.users.forEach((u) => {
+                if (u.online) state.online.add(u.name); else state.online.delete(u.name)
+                const li = make('li')
+                const btn = make('button', 'chat-item')
+                btn.type = 'button'
+                const body = make('div', 'chat-body')
+                body.append(make('span', 'chat-name', u.name), make('span', 'chat-preview', u.online ? 'Online' : 'Offline'))
+                btn.append(avatarEl(u.name), body)
+                btn.addEventListener('click', () => openChat(u.name))
+                li.append(btn)
+                findResultsEl.append(li)
+              })
+            })
+          }, 200)
+        })
+
+        // ---------- Volume and brightness sliders ----------
+        const volumeRange = $('#volume-range')
+        const brightnessRange = $('#brightness-range')
+
+        const loadSetting = (key, fallback) => {
+          try {
+            const v = parseInt(localStorage.getItem(key), 10)
+            return Number.isNaN(v) ? fallback : Math.min(100, Math.max(0, v))
+          } catch (e) {
+            return fallback
+          }
+        }
+
+        const saveSetting = (key, value) => {
+          try { localStorage.setItem(key, value) } catch (e) {}
+        }
+
+        // Brightness: 0 -> 30% (never fully black), 100 -> 100%
+        const applyBrightness = (value) => {
+          document.documentElement.style.setProperty('--ui-brightness', (0.3 + 0.7 * value / 100).toFixed(2))
+        }
+
+        brightnessRange.value = loadSetting('rm_brightness', 100)
+        volumeRange.value = loadSetting('rm_volume', 50)
+        applyBrightness(brightnessRange.value)
+
+        brightnessRange.addEventListener('input', () => {
+          applyBrightness(brightnessRange.value)
+          saveSetting('rm_brightness', brightnessRange.value)
+        })
+
+        // Volume: a short soft ping for new messages (Web Audio, no sound file)
+        let audioCtx = null
+        const getAudio = () => {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext
+            if (!Ctx) return null
+            audioCtx = new Ctx()
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume()
+          return audioCtx
+        }
+
+        function playPing() {
+          const level = Number(volumeRange.value) / 100
+          if (level === 0 || !state.sounds) return
+          const ctx = getAudio()
+          if (!ctx) return
+          const now = ctx.currentTime
+          const gain = ctx.createGain()
+          gain.gain.setValueAtTime(0.0001, now)
+          gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, 0.3 * level * level), now + 0.02)
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.4)
+          gain.connect(ctx.destination)
+          ;[880, 1320].forEach((freq, i) => {
+            const osc = ctx.createOscillator()
+            osc.type = 'sine'
+            osc.frequency.setValueAtTime(freq, now + i * 0.09)
+            osc.connect(gain)
+            osc.start(now + i * 0.09)
+            osc.stop(now + i * 0.09 + 0.25)
+          })
+        }
+
+        volumeRange.addEventListener('input', () => saveSetting('rm_volume', volumeRange.value))
+        volumeRange.addEventListener('change', playPing) // preview sound when you let go
+        document.addEventListener('pointerdown', getAudio, { once: true })
+        document.addEventListener('keydown', getAudio, { once: true })
+
+        // ---------- Voice messages: recording ----------
+        const MAX_SECONDS = 120
+        const MIN_SECONDS = 1
+        const PEAK_COUNT = 40
+        const REC_BARS = 32
+        const MIME_CHOICES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4']
+
+        let rec = null
+        let starting = false
+
+        const recBarEls = []
+        for (let i = 0; i < REC_BARS; i++) {
+          const bar = make('span')
+          recWave.append(bar)
+          recBarEls.push(bar)
+        }
+
+        const paintRecWave = (levels) => {
+          const tail = levels.slice(-REC_BARS)
+          const gap = REC_BARS - tail.length
+          recBarEls.forEach((el, i) => {
+            const v = i < gap ? undefined : tail[i - gap]
+            el.style.height = (v === undefined ? 10 : Math.max(10, Math.round(v * 100))) + '%'
+          })
+        }
+
+        // Shrink the loudness samples to a small waveform for the chat bubble.
+        const makePeaks = (levels) => {
+          if (!levels.length) return []
+          const out = []
+          for (let i = 0; i < PEAK_COUNT; i++) {
+            const a = Math.floor(i * levels.length / PEAK_COUNT)
+            const b = Math.max(a + 1, Math.floor((i + 1) * levels.length / PEAK_COUNT))
+            let sum = 0
+            for (let j = a; j < b && j < levels.length; j++) sum += levels[j]
+            out.push(sum / (b - a))
+          }
+          const max = Math.max(...out, 0.05)
+          return out.map((v) => Math.max(12, Math.round(v / max * 100)))
+        }
+
+        const showRecording = (on) => {
+          composer.hidden = on
+          recBar.hidden = !on
+        }
+
+        const uploadVoice = async (r, blob, duration) => {
+          const type = (r.mime || 'audio/webm').split(';')[0]
+          const url = `/api/voice?to=${encodeURIComponent(r.peer)}&duration=${duration.toFixed(1)}&peaks=${makePeaks(r.levels).join(',')}`
+          try {
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { Authorization: 'Bearer ' + token, 'Content-Type': type },
+              body: blob
+            })
+            const data = await res.json().catch(() => ({}))
+            if (!res.ok) toast(data.error || 'Could not send the voice message.')
+          } catch (e) {
+            toast('Could not send the voice message. Check your connection.')
+          }
+        }
+
+        const afterRecording = (r) => {
+          clearInterval(r.timer)
+          r.stream.getTracks().forEach((t) => t.stop())
+          if (r.ctx) r.ctx.close().catch(() => {})
+          if (rec === r) rec = null
+          showRecording(false)
+
+          if (!r.send) return
+          if (r.duration < MIN_SECONDS) {
+            toast('That was too short. Hold on a little longer.')
+            return
+          }
+          uploadVoice(r, new Blob(r.chunks, { type: r.mime }), Math.min(r.duration, MAX_SECONDS))
+        }
+
+        function endRecording(send) {
+          if (!rec) return
+          rec.send = send
+          rec.duration = (Date.now() - rec.start) / 1000
+          if (rec.recorder.state !== 'inactive') rec.recorder.stop()
+          else afterRecording(rec)
+        }
+
+        function cancelRecording() {
+          endRecording(false)
+        }
+
+        async function startRecording() {
+          if (rec || starting || !state.active) return
+          if (!navigator.mediaDevices || !window.MediaRecorder) {
+            toast('Voice messages need a modern browser and a secure page (localhost or HTTPS).')
+            return
+          }
+
+          starting = true
+          const peer = state.active
+          let stream
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+          } catch (e) {
+            starting = false
+            toast(e && e.name === 'NotAllowedError'
+              ? 'Microphone access is blocked. Allow it in the address bar and try again.'
+              : 'No microphone was found.')
+            return
+          }
+
+          // The person may have switched to another chat while the browser asked for permission.
+          if (state.active !== peer) {
+            stream.getTracks().forEach((t) => t.stop())
+            starting = false
+            return
+          }
+
+          const mime = MIME_CHOICES.find((m) => MediaRecorder.isTypeSupported(m)) || ''
+          let recorder
+          try {
+            recorder = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 })
+          } catch (e) {
+            stream.getTracks().forEach((t) => t.stop())
+            starting = false
+            toast('Could not start recording in this browser.')
+            return
+          }
+
+          const r = { recorder, stream, peer, chunks: [], levels: [], lastTyping: 0, start: Date.now(), mime: recorder.mimeType || mime || 'audio/webm', send: false, duration: 0 }
+          recorder.ondataavailable = (e) => { if (e.data && e.data.size) r.chunks.push(e.data) }
+          recorder.onstop = () => afterRecording(r)
+
+          // Loudness meter for the live waveform.
+          let analyser = null
+          let samples = null
+          try {
+            const Ctx = window.AudioContext || window.webkitAudioContext
+            r.ctx = new Ctx()
+            analyser = r.ctx.createAnalyser()
+            analyser.fftSize = 512
+            r.ctx.createMediaStreamSource(stream).connect(analyser)
+            samples = new Uint8Array(analyser.fftSize)
+          } catch (e) {
+            analyser = null
+          }
+
+          r.timer = setInterval(() => {
+            const elapsed = (Date.now() - r.start) / 1000
+            recTime.textContent = `${Math.floor(elapsed / 60)}:${pad(Math.floor(elapsed % 60))}`
+            if (analyser) {
+              analyser.getByteTimeDomainData(samples)
+              let sum = 0
+              for (let i = 0; i < samples.length; i++) {
+                const v = (samples[i] - 128) / 128
+                sum += v * v
+              }
+              r.levels.push(Math.min(1, Math.sqrt(sum / samples.length) * 4))
+            } else {
+              r.levels.push(0.3)
+            }
+            paintRecWave(r.levels)
+            if (Date.now() - r.lastTyping > 2500) {
+              r.lastTyping = Date.now()
+              socket.emit('chat:typing', { to: r.peer, kind: 'voice' })
+            }
+            if (elapsed >= MAX_SECONDS) {
+              toast('Maximum length reached. Sending your voice message.')
+              endRecording(true)
+            }
+          }, 100)
+
+          recorder.start(250)
+          rec = r
+          starting = false
+          recTime.textContent = '0:00'
+          paintRecWave([])
+          showRecording(true)
+        }
+
+        micBtn.addEventListener('click', startRecording)
+        $('#rec-cancel').addEventListener('click', cancelRecording)
+        $('#rec-send').addEventListener('click', () => endRecording(true))
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && rec) cancelRecording()
+        })
+
+        // The Volume slider also sets how loud voice messages play.
+        volumeRange.addEventListener('input', () => {
+          if (nowPlaying) nowPlaying.audio.volume = Number(volumeRange.value) / 100
+        })
+
+        // ---------- Side panels (Settings, Calls) ----------
+        const scrim = $('#panel-scrim')
+        const settingsPanel = $('#settings-panel')
+        const callsPanel = $('#calls-panel')
+        let openedPanel = null
+        let panelTrigger = null
+
+        const hidePanel = () => {
+          if (!openedPanel) return null
+          openedPanel.classList.remove('open')
+          openedPanel.setAttribute('aria-hidden', 'true')
+          scrim.classList.remove('show')
+          const trigger = panelTrigger
+          openedPanel = null
+          panelTrigger = null
+          return trigger
+        }
+
+        const closePanels = () => {
+          const trigger = hidePanel()
+          if (trigger) trigger.focus()
+        }
+
+        const openPanel = (panel, trigger) => {
+          if (openedPanel === panel) return closePanels()
+          hidePanel()
+          panel.classList.add('open')
+          panel.setAttribute('aria-hidden', 'false')
+          scrim.classList.add('show')
+          openedPanel = panel
+          panelTrigger = trigger
+          const first = panel.querySelector('button, input')
+          if (first) first.focus()
+        }
+
+        scrim.addEventListener('click', closePanels)
+        $('#settings-close').addEventListener('click', closePanels)
+        $('#calls-close').addEventListener('click', closePanels)
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && openedPanel) closePanels()
+        })
+
+        // ---------- Settings ----------
+        const root = document.documentElement
+        const getPref = (key, fallback) => {
+          try { return localStorage.getItem(key) || fallback } catch (e) { return fallback }
+        }
+        const setPref = (key, value) => {
+          try { localStorage.setItem(key, value) } catch (e) {}
+        }
+
+        const markChoice = (attr, value) => {
+          document.querySelectorAll(`[${attr}]`).forEach((b) => {
+            b.setAttribute('aria-checked', String(b.getAttribute(attr) === value))
+          })
+        }
+
+        const applySize = (value) => {
+          if (value === 'small' || value === 'large') root.dataset.size = value
+          else delete root.dataset.size
+          markChoice('data-size', value)
+        }
+
+        applySize(getPref('rm_size', 'medium'))
+        state.sounds = getPref('rm_sounds', 'on') !== 'off'
+        $('#set-sounds').checked = state.sounds
+
+        document.querySelectorAll('[data-size]').forEach((b) => b.addEventListener('click', () => {
+          applySize(b.dataset.size)
+          setPref('rm_size', b.dataset.size)
+        }))
+        $('#set-sounds').addEventListener('change', (e) => {
+          state.sounds = e.target.checked
+          setPref('rm_sounds', state.sounds ? 'on' : 'off')
+        })
+
+        $('#set-avatar').textContent = initials(me)
+        $('#set-name').textContent = me
+        $('#settings-btn').addEventListener('click', () => openPanel(settingsPanel, $('#settings-btn')))
+        $('#set-signout').addEventListener('click', () => signOut())
+
+        // ---------- Calls: history ----------
+        const callsListEl = $('#calls-list')
+        const callsEmptyEl = $('#calls-empty')
+        const PHONE_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>'
+        const VIDEO_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 8.5V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-1.5l5 3.5V5z"/></svg>'
+
+        const callLabel = (c) => {
+          if (c.status === 'completed') return c.direction === 'out' ? 'Outgoing' : 'Incoming'
+          if (c.status === 'declined') return 'Declined'
+          if (c.direction === 'out') return c.status === 'cancelled' ? 'Cancelled' : 'No answer'
+          return 'Missed'
+        }
+
+        const renderCalls = (list) => {
+          callsListEl.replaceChildren()
+          callsEmptyEl.hidden = list.length > 0
+          list.forEach((c) => {
+            const missed = c.direction === 'in' && (c.status === 'missed' || c.status === 'cancelled')
+            const li = make('li', 'call-row')
+            const body = make('div', 'chat-body')
+            const meta = [callLabel(c), c.video ? 'Video' : 'Voice']
+            if (c.status === 'completed') meta.push(fmtDur(c.duration))
+            meta.push(listTime(c.ts))
+            body.append(make('span', 'chat-name', c.peer), make('span', 'chat-preview' + (missed ? ' is-missed' : ''), meta.join(' · ')))
+
+            const again = make('button', 'icon-btn call-again')
+            again.type = 'button'
+            again.setAttribute('aria-label', `Call ${c.peer} again`)
+            again.title = 'Call again'
+            again.innerHTML = c.video ? VIDEO_ICON : PHONE_ICON
+            again.addEventListener('click', () => {
+              closePanels()
+              startCall(c.peer, c.video)
+            })
+
+            li.append(avatarEl(c.peer), body, again)
+            callsListEl.append(li)
+          })
+        }
+
+        const loadCalls = () => {
+          socket.emit('calls:list', {}, (res) => {
+            if (res && res.ok) renderCalls(res.calls)
+          })
+        }
+
+        $('#calls-nav').addEventListener('click', () => {
+          openPanel(callsPanel, $('#calls-nav'))
+          if (openedPanel === callsPanel) loadCalls()
+        })
+        socket.on('calls:changed', () => { if (openedPanel === callsPanel) loadCalls() })
+
+        // ---------- Chat colors (themes and custom colors) ----------
+        const paletteBtn = $('#palette-btn')
+        const palettePanel = $('#palette-panel')
+        const themeGrid = $('#theme-grid')
+        const pickers = { bg: $('#pick-bg'), panel: $('#pick-panel'), accent: $('#pick-accent') }
+
+        const syncPalette = (theme) => {
+          Object.keys(pickers).forEach((k) => { pickers[k].value = theme[k] })
+          themeGrid.querySelectorAll('button').forEach((b) => {
+            b.setAttribute('aria-checked', String(b.dataset.theme === theme.id))
+          })
+        }
+
+        const chooseTheme = (theme) => {
+          const applied = RMTheme.apply(theme)
+          RMTheme.save(applied)
+          syncPalette(applied)
+        }
+
+        RMTheme.PRESETS.forEach((t) => {
+          const b = make('button', 'theme-card')
+          b.type = 'button'
+          b.setAttribute('role', 'radio')
+          b.dataset.theme = t.id
+          b.style.setProperty('--pv-bg', t.bg)
+          b.style.setProperty('--pv-panel', t.panel)
+          b.style.setProperty('--pv-accent', t.accent)
+          const preview = make('span', 'theme-preview')
+          preview.append(make('i', 'pv-in'), make('i', 'pv-out'))
+          b.append(preview, make('span', 'theme-name', t.name))
+          b.addEventListener('click', () => chooseTheme(t))
+          themeGrid.append(b)
+        })
+
+        const onPick = () => {
+          chooseTheme({ id: 'custom', bg: pickers.bg.value, panel: pickers.panel.value, accent: pickers.accent.value })
+        }
+        Object.keys(pickers).forEach((k) => pickers[k].addEventListener('input', onPick))
+        $('#palette-reset').addEventListener('click', () => chooseTheme(RMTheme.DEFAULT))
+
+        syncPalette(RMTheme.load())
+        paletteBtn.addEventListener('click', () => openPanel(palettePanel, paletteBtn))
+        $('#palette-close').addEventListener('click', closePanels)
+
+        // ---------- Calls: voice and video (audio/video go straight between the two browsers) ----------
+        const RTC_CONFIG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }
+        const callScreen = $('#call-screen')
+        const remoteVideo = $('#remote-video')
+        const localVideo = $('#local-video')
+        const callStatus = $('#call-status')
+        const btnMute = $('#call-mute')
+        const btnCam = $('#call-cam')
+        const btnAccept = $('#call-accept')
+        const btnEnd = $('#call-end')
+
+        let call = null // { id, peer, video, role, phase, pc, stream, queue, timer, since }
+        let ringTimer = null
+
+        const tone = (freq, at, len) => {
+          const ctx = getAudio()
+          if (!ctx) return
+          const level = Number(volumeRange.value) / 100
+          if (level === 0) return
+          const t0 = ctx.currentTime + at
+          const gain = ctx.createGain()
+          gain.gain.setValueAtTime(0.0001, t0)
+          gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, 0.25 * level * level), t0 + 0.03)
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + len)
+          gain.connect(ctx.destination)
+          const osc = ctx.createOscillator()
+          osc.type = 'sine'
+          osc.frequency.value = freq
+          osc.connect(gain)
+          osc.start(t0)
+          osc.stop(t0 + len + 0.05)
+        }
+
+        const startRinging = (incoming) => {
+          stopRinging()
+          const ring = () => incoming
+            ? (tone(740, 0, 0.35), tone(988, 0.4, 0.35))
+            : tone(440, 0, 0.9)
+          ring()
+          ringTimer = setInterval(ring, incoming ? 1800 : 2600)
+        }
+
+        function stopRinging() {
+          clearInterval(ringTimer)
+          ringTimer = null
+        }
+
+        const showCall = () => {
+          const c = call
+          callScreen.hidden = false
+          callScreen.classList.toggle('is-video', c.video)
+          $('#call-avatar').textContent = initials(c.peer)
+          $('#call-name').textContent = c.peer
+          const incoming = c.phase === 'incoming'
+          const active = c.phase === 'active'
+          btnAccept.hidden = !incoming
+          btnMute.hidden = !active
+          btnCam.hidden = !(active && c.video)
+          btnEnd.setAttribute('aria-label', incoming ? 'Decline call' : active ? 'End call' : 'Cancel call')
+          if (incoming) callStatus.textContent = c.video ? 'Incoming video call…' : 'Incoming voice call…'
+          else if (c.phase === 'outgoing') callStatus.textContent = 'Calling…'
+          btnEnd.focus()
+        }
+
+        function cleanupCall(message) {
+          stopRinging()
+          if (call) {
+            clearInterval(call.timer)
+            if (call.pc) call.pc.close()
+            if (call.stream) call.stream.getTracks().forEach((t) => t.stop())
+          }
+          call = null
+          remoteVideo.srcObject = null
+          localVideo.srcObject = null
+          localVideo.hidden = true
+          callScreen.classList.remove('has-remote')
+          btnMute.setAttribute('aria-pressed', 'false')
+          btnCam.setAttribute('aria-pressed', 'false')
+          callScreen.hidden = true
+          if (message) toast(message)
+          if (openedPanel === callsPanel) loadCalls()
+        }
+
+        const mediaError = (e) => (e && e.name === 'NotAllowedError')
+          ? 'Microphone or camera access is blocked. Allow it in the address bar and try again.'
+          : 'No microphone or camera was found.'
+
+        const getCallMedia = (video) => navigator.mediaDevices.getUserMedia({ audio: true, video })
+
+        const setupPeer = () => {
+          const c = call
+          const pc = new RTCPeerConnection(RTC_CONFIG)
+          c.pc = pc
+          c.stream.getTracks().forEach((t) => pc.addTrack(t, c.stream))
+
+          pc.onicecandidate = (e) => {
+            if (e.candidate) socket.emit('call:signal', { id: c.id, data: { candidate: e.candidate } })
+          }
+          pc.ontrack = (e) => {
+            remoteVideo.srcObject = e.streams[0]
+            if (c.video) callScreen.classList.add('has-remote')
+          }
+          pc.onconnectionstatechange = () => {
+            if (call !== c) return
+            if (pc.connectionState === 'connected' && !c.since) {
+              c.since = Date.now()
+              c.timer = setInterval(() => { callStatus.textContent = fmtDur((Date.now() - c.since) / 1000) }, 500)
+              callStatus.textContent = '0:00'
+            }
+            if (pc.connectionState === 'failed') {
+              socket.emit('call:hangup', { id: c.id })
+              cleanupCall('The connection failed. Please try again.')
+            }
+          }
+
+          if (c.video) {
+            localVideo.srcObject = c.stream
+            localVideo.hidden = false
+          }
+          return pc
+        }
+
+        const flushCandidates = async (c) => {
+          while (c.queue.length) await c.pc.addIceCandidate(c.queue.shift()).catch(() => {})
+        }
+
+        async function startCall(peer, video) {
+          if (call) return toast('You are already in a call.')
+          if (rec) return toast('Finish or cancel the voice recording first.')
+          if (!navigator.mediaDevices || !window.RTCPeerConnection) {
+            return toast('Calls need a modern browser and a secure page (localhost or HTTPS).')
+          }
+          let stream
+          try {
+            stream = await getCallMedia(video)
+          } catch (e) {
+            return toast(mediaError(e))
+          }
+          socket.emit('call:invite', { to: peer, video }, (res) => {
+            if (!res || !res.ok) {
+              stream.getTracks().forEach((t) => t.stop())
+              return toast((res && res.error) || 'Could not start the call.')
+            }
+            call = { id: res.id, peer, video, role: 'caller', phase: 'outgoing', stream, queue: [], pc: null, timer: null, since: 0 }
+            showCall()
+            startRinging(false)
+          })
+        }
+
+        // Someone is calling me.
+        socket.on('call:incoming', ({ id, from, video }) => {
+          if (call) return
+          call = { id, peer: from, video, role: 'callee', phase: 'incoming', stream: null, queue: [], pc: null, timer: null, since: 0 }
+          showCall()
+          startRinging(true)
+        })
+
+        btnAccept.addEventListener('click', async () => {
+          const c = call
+          if (!c || c.phase !== 'incoming') return
+          stopRinging()
+          try {
+            c.stream = await getCallMedia(c.video)
+          } catch (e) {
+            socket.emit('call:answer', { id: c.id, accept: false })
+            return cleanupCall(mediaError(e))
+          }
+          if (call !== c) { c.stream.getTracks().forEach((t) => t.stop()); return }
+          c.phase = 'active'
+          setupPeer()
+          callStatus.textContent = 'Connecting…'
+          showCall()
+          socket.emit('call:answer', { id: c.id, accept: true }, (res) => {
+            if (!res || !res.ok) cleanupCall('This call is no longer available.')
+          })
+        })
+
+        btnEnd.addEventListener('click', () => {
+          const c = call
+          if (!c) return
+          if (c.phase === 'incoming') socket.emit('call:answer', { id: c.id, accept: false })
+          else socket.emit('call:hangup', { id: c.id })
+          cleanupCall()
+        })
+
+        // The other person said yes: I (the caller) start the connection.
+        socket.on('call:accepted', async ({ id }) => {
+          const c = call
+          if (!c || c.id !== id || c.role !== 'caller') return
+          stopRinging()
+          c.phase = 'active'
+          const pc = setupPeer()
+          callStatus.textContent = 'Connecting…'
+          showCall()
+          try {
+            await pc.setLocalDescription(await pc.createOffer())
+            socket.emit('call:signal', { id: c.id, data: { sdp: pc.localDescription } })
+          } catch (e) {
+            socket.emit('call:hangup', { id: c.id })
+            cleanupCall('Could not start the call.')
+          }
+        })
+
+        // Answered on another device of mine: stop ringing here.
+        socket.on('call:answered', ({ id, by }) => {
+          if (call && call.id === id && call.phase === 'incoming' && by !== socket.id) cleanupCall()
+        })
+
+        socket.on('call:signal', async ({ id, data }) => {
+          const c = call
+          if (!c || c.id !== id || !c.pc) return
+          try {
+            if (data.sdp) {
+              await c.pc.setRemoteDescription(data.sdp)
+              if (data.sdp.type === 'offer') {
+                await c.pc.setLocalDescription(await c.pc.createAnswer())
+                socket.emit('call:signal', { id: c.id, data: { sdp: c.pc.localDescription } })
+              }
+              await flushCandidates(c)
+            } else if (data.candidate) {
+              if (c.pc.remoteDescription) await c.pc.addIceCandidate(data.candidate).catch(() => {})
+              else c.queue.push(data.candidate)
+            }
+          } catch (e) {
+            socket.emit('call:hangup', { id: c.id })
+            cleanupCall('The connection failed. Please try again.')
+          }
+        })
+
+        socket.on('call:ended', ({ id, reason }) => {
+          if (openedPanel === callsPanel) loadCalls()
+          const c = call
+          if (!c || c.id !== id) return
+          const text = {
+            ended: 'Call ended.',
+            declined: `${c.peer} declined the call.`,
+            missed: c.role === 'caller' ? `${c.peer} did not answer.` : `Missed call from ${c.peer}.`,
+            cancelled: `Missed call from ${c.peer}.`,
+            dropped: 'The call was disconnected.'
+          }[reason]
+          cleanupCall(text || 'Call ended.')
+        })
+
+        btnMute.addEventListener('click', () => {
+          if (!call || !call.stream) return
+          const muted = btnMute.getAttribute('aria-pressed') !== 'true'
+          call.stream.getAudioTracks().forEach((t) => { t.enabled = !muted })
+          btnMute.setAttribute('aria-pressed', String(muted))
+          btnMute.setAttribute('aria-label', muted ? 'Unmute microphone' : 'Mute microphone')
+        })
+
+        btnCam.addEventListener('click', () => {
+          if (!call || !call.stream) return
+          const off = btnCam.getAttribute('aria-pressed') !== 'true'
+          call.stream.getVideoTracks().forEach((t) => { t.enabled = !off })
+          btnCam.setAttribute('aria-pressed', String(off))
+          btnCam.setAttribute('aria-label', off ? 'Turn camera on' : 'Turn camera off')
+        })
+
+        $('#voice-call-btn').addEventListener('click', () => { if (state.active) startCall(state.active, false) })
+        $('#video-call-btn').addEventListener('click', () => { if (state.active) startCall(state.active, true) })
+
+        // ---------- Notifications when the site is closed (Web Push) ----------
+        const pushSwitch = $('#set-push')
+        const pushTextSwitch = $('#set-push-text')
+        const pushNote = $('#push-note')
+        const pushTest = $('#push-test')
+        const PUSH_NOTE = 'A notification with a sound appears when someone writes to you while this site is closed or in the background.'
+        const pushSupported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
+
+        // The choice is remembered per person on this device.
+        const pushPref = (name) => `rm_push_${me}_${name}`
+
+        const keyBytes = (b64) => {
+          const raw = atob((b64 + '='.repeat((4 - b64.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/'))
+          return Uint8Array.from(raw, (c) => c.charCodeAt(0))
+        }
+        const sameKey = (a, b) => {
+          if (!a || a.byteLength !== b.byteLength) return false
+          const x = new Uint8Array(a)
+          return x.every((v, i) => v === b[i])
+        }
+        const jsonHeaders = () => ({ 'Content-Type': 'application/json', Authorization: 'Bearer ' + token })
+
+        async function enablePush() {
+          if (!pushSupported) throw new Error('unsupported')
+          if (!window.isSecureContext) throw new Error('insecure')
+          const permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission()
+          if (permission !== 'granted') throw new Error('denied')
+
+          const reg = await navigator.serviceWorker.register('/sw.js')
+          await navigator.serviceWorker.ready
+          const { key } = await (await fetch('/api/push/key')).json()
+          const serverKey = keyBytes(key)
+
+          let sub = await reg.pushManager.getSubscription()
+          if (sub && !sameKey(sub.options && sub.options.applicationServerKey, serverKey)) {
+            await sub.unsubscribe() // made for another server: start again
+            sub = null
+          }
+          if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: serverKey })
+
+          const res = await fetch('/api/push/subscribe', {
+            method: 'POST',
+            headers: jsonHeaders(),
+            body: JSON.stringify({ subscription: sub.toJSON(), preview: pushTextSwitch.checked })
+          })
+          if (!res.ok) throw new Error('server')
+        }
+
+        async function disablePush() {
+          try {
+            const reg = await navigator.serviceWorker.getRegistration('/')
+            const sub = reg && await reg.pushManager.getSubscription()
+            if (sub) {
+              await fetch('/api/push/unsubscribe', { method: 'POST', headers: jsonHeaders(), body: JSON.stringify({ endpoint: sub.endpoint }) })
+              await sub.unsubscribe()
+            }
+          } catch (e) {}
+        }
+
+        const pushProblem = (e) => ({
+          unsupported: 'This browser cannot show notifications when the site is closed.',
+          insecure: 'Notifications need http://localhost or an HTTPS page.',
+          denied: 'Notifications are blocked. Click the lock icon in the address bar, allow Notifications and try again.',
+          server: 'The server could not save the notification settings.'
+        }[e && e.message] || 'Could not turn on notifications. Check your internet connection and try again.')
+
+        const showPushState = (on, message) => {
+          pushSwitch.checked = on
+          pushTest.hidden = !on
+          pushNote.textContent = message || PUSH_NOTE
+        }
+
+        pushTextSwitch.checked = getPref(pushPref('text'), 'off') === 'on'
+        showPushState(false)
+
+        pushSwitch.addEventListener('change', async () => {
+          if (pushSwitch.checked) {
+            pushSwitch.disabled = true
+            try {
+              await enablePush()
+              setPref(pushPref('on'), 'on')
+              showPushState(true, 'Notifications are on for this device.')
+            } catch (e) {
+              setPref(pushPref('on'), 'off')
+              showPushState(false, pushProblem(e))
+            }
+            pushSwitch.disabled = false
+          } else {
+            await disablePush()
+            setPref(pushPref('on'), 'off')
+            showPushState(false)
+          }
+        })
+
+        pushTextSwitch.addEventListener('change', async () => {
+          setPref(pushPref('text'), pushTextSwitch.checked ? 'on' : 'off')
+          if (pushSwitch.checked) enablePush().catch(() => {}) // send the new choice to the server
+        })
+
+        pushTest.addEventListener('click', async () => {
+          try {
+            const reg = await navigator.serviceWorker.ready
+            await reg.showNotification('Notifications work', {
+              body: 'This is how new messages will look.', tag: 'test', icon: '/img/avatar.png', silent: false
+            })
+          } catch (e) {
+            toast('Could not show a test notification.')
+          }
+        })
+
+        // Next visit: if it was on for this person and is still allowed, quietly refresh the connection.
+        if (getPref(pushPref('on'), 'off') === 'on' && pushSupported && Notification.permission === 'granted') {
+          enablePush().then(() => showPushState(true, 'Notifications are on for this device.')).catch(() => {})
+        }
+
+        // Sign out or lock: stop notifications for this person on this device, then leave.
+        async function signOut() {
+          await Promise.race([disablePush(), new Promise((r) => setTimeout(r, 1500))])
+          RMSession.clear()
+          location.replace('index.html')
+        }
+
+        // ---------- Lock icon: leave and go back to the sign in screen ----------
+        $('.lock').addEventListener('click', () => signOut())
+
+        // First paint
+        setHeader()
+        renderMessages()
+      })()
+    </script>
+  </body>
+</html>

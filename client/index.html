@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Welcome · Rachel Motion Messenger</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/login.css" />
+    <script src="js/session.js"></script>
+  </head>
+  <body class="login-page">
+    <main class="login">
+      <section class="login-card" aria-labelledby="login-title">
+        <header class="login-brand">
+          <img class="login-logo" src="img/avatar.png" alt="" width="48" height="48" />
+          <h1 id="login-title">Rachel Motion<span>Messenger</span></h1>
+        </header>
+
+        <input class="tab-input" type="radio" name="mode" id="mode-signin" checked />
+        <input class="tab-input" type="radio" name="mode" id="mode-signup" />
+
+        <div class="tabs" role="presentation">
+          <label for="mode-signin" class="tab tab-signin">Sign in</label>
+          <label for="mode-signup" class="tab tab-signup">Create account</label>
+        </div>
+
+        <!-- Sign in -->
+        <form class="login-form form-signin" method="post">
+          <div class="field">
+            <label for="si-username">Nickname</label>
+            <input id="si-username" name="username" type="text" placeholder="Your nickname" autocomplete="username" required />
+          </div>
+          <div class="field">
+            <label for="si-password">Password</label>
+            <input id="si-password" name="password" type="password" placeholder="Your password" autocomplete="current-password" required />
+          </div>
+          <label class="remember"><input type="checkbox" name="remember" checked /> Stay signed in on this device</label>
+          <p class="form-error" role="alert"></p>
+          <button class="login-submit" type="submit">Sign in</button>
+        </form>
+
+        <!-- Create account -->
+        <form class="login-form form-signup" method="post">
+          <div class="field">
+            <label for="su-username">Nickname</label>
+            <input id="su-username" name="username" type="text" placeholder="Choose a nickname" autocomplete="username" required />
+          </div>
+          <div class="field">
+            <label for="su-password">Password</label>
+            <input id="su-password" name="password" type="password" placeholder="At least 6 characters" autocomplete="new-password" minlength="6" required />
+          </div>
+          <div class="field">
+            <label for="su-confirm">Repeat password</label>
+            <input id="su-confirm" type="password" placeholder="Repeat your password" autocomplete="new-password" minlength="6" required />
+          </div>
+          <label class="remember"><input type="checkbox" name="remember" checked /> Stay signed in on this device</label>
+          <p class="form-error" role="alert"></p>
+          <button class="login-submit" type="submit">Create account</button>
+        </form>
+      </section>
+    </main>
+    <script src="js/login.js"></script>
+  </body>
+</html>

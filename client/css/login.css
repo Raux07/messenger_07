@@ -1,0 +1,228 @@
+/* Entry screen: sign in / create account. Uses tokens.css only. */
+.login-page {
+  min-height: 100dvh;
+  background: var(--color-ocean);
+  color: var(--color-white);
+  letter-spacing: -0.02em;
+}
+
+.login {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 36px 32px 32px;
+  background: var(--color-night);
+  border: 1px solid rgba(162, 167, 181, 0.18);
+  border-radius: 20px;
+  box-shadow: var(--shadow-panel);
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.login-logo {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(162, 167, 181, 0.35);
+  border-radius: 50%;
+  background: #000;
+  object-fit: cover;
+}
+
+.login-brand h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.login-brand h1 span {
+  display: block;
+  margin-top: 4px;
+  color: var(--color-silver);
+  font-size: 0.78rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Tabs (pure CSS, radio buttons) */
+.tab-input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 24px;
+  padding: 4px;
+  border-radius: 24px;
+  background: var(--color-ocean);
+}
+
+.tab {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  border-radius: 20px;
+  color: var(--color-silver);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+#mode-signin:checked ~ .tabs .tab-signin,
+#mode-signup:checked ~ .tabs .tab-signup {
+  background: var(--color-mint);
+  color: var(--color-night);
+  font-weight: 600;
+}
+
+#mode-signin:focus-visible ~ .tabs .tab-signin,
+#mode-signup:focus-visible ~ .tabs .tab-signup {
+  outline: 2px solid var(--color-white);
+  outline-offset: 2px;
+}
+
+.login-card .form-signup,
+#mode-signup:checked ~ .form-signin {
+  display: none;
+}
+
+#mode-signup:checked ~ .form-signup {
+  display: flex;
+}
+
+/* Forms */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field label {
+  color: var(--color-silver);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 1px solid rgba(162, 167, 181, 0.18);
+  border-radius: 14px;
+  background: var(--color-ocean);
+  color: var(--color-white);
+  font: inherit;
+  font-size: 0.92rem;
+}
+
+.field input::placeholder {
+  color: var(--color-silver);
+  opacity: 0.7;
+}
+
+.field input:hover {
+  border-color: rgba(162, 167, 181, 0.4);
+}
+
+.field input:focus-visible {
+  outline: 2px solid var(--color-mint);
+  outline-offset: 2px;
+  border-color: var(--color-mint);
+}
+
+.form-error {
+  margin: 0;
+  color: #f0a3a3;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.form-error:empty {
+  display: none;
+}
+
+.field input[aria-invalid="true"] {
+  border-color: #f0a3a3;
+}
+
+.login-submit {
+  min-height: 48px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--color-mint);
+  color: var(--color-night);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-submit:hover {
+  filter: brightness(0.95);
+}
+
+.login-submit:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .login {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .login-card {
+    max-width: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 32px 24px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+.login-submit:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.remember {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-silver);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.remember input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-mint);
+}

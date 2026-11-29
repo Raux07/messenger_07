@@ -1,0 +1,490 @@
+/* Minimal presentation layer; messaging behavior stays unchanged. */
+:root {
+  --surface: var(--color-night);
+  --surface-soft: var(--color-ocean);
+  --text-primary: var(--color-white);
+  --text-secondary: var(--color-silver);
+  --divider: rgba(162, 167, 181, 0.18);
+  color-scheme: dark;
+}
+
+body {
+  padding: 24px;
+  background: var(--surface-soft);
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.frame {
+  grid-template-columns: 72px 260px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: "left users canvas";
+  max-width: 1440px;
+  margin: auto;
+  height: calc(100dvh - 48px);
+  background: var(--surface);
+  border: 1px solid var(--divider);
+  border-radius: 20px;
+  box-shadow: var(--shadow-panel);
+}
+
+.rail-left {
+  grid-template-rows: 80px minmax(60px, 1fr) auto auto;
+  background: var(--color-ocean);
+  border-color: var(--divider);
+}
+
+.settings,
+.account,
+.glass {
+  border: 0;
+}
+
+.side-label {
+  display: none;
+}
+
+.hamburger {
+  width: 18px;
+  height: 12px;
+  border-color: var(--text-secondary);
+  box-shadow: inset 0 5px 0 var(--text-secondary);
+}
+
+.avatar {
+  flex-shrink: 0;
+  background: rgba(var(--accent-rgb), 0.28);
+  color: var(--color-white);
+  font-size: 0.8rem;
+}
+
+.account {
+  justify-content: flex-start;
+  padding-top: 20px;
+}
+
+.meter input[type="range"] {
+  height: 80px;
+}
+
+.caption {
+  color: var(--text-secondary);
+}
+
+.glass-mark {
+  background: transparent;
+  border-color: var(--text-secondary);
+}
+
+.connected-users {
+  padding: 28px 20px;
+  background: rgba(var(--panel-rgb), 0.4);
+  border-right: 1px solid var(--divider);
+  border-bottom: 0;
+}
+
+.app-title {
+  margin: 0 0 40px;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.app-title span {
+  display: block;
+  margin-top: 5px;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.connected-users-heading h2 {
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.connected-count {
+  background: rgba(var(--accent-rgb), 0.2);
+  color: var(--text-secondary);
+}
+
+.connected-users-note {
+  margin: 8px 0 24px;
+  color: var(--text-secondary);
+}
+
+.connected-users-list {
+  flex-direction: column;
+  gap: 8px;
+  overflow: visible;
+}
+
+.connected-user {
+  padding: 12px;
+  gap: 12px;
+  border-radius: 12px;
+}
+
+.connected-user:first-child {
+  background: rgba(var(--accent-rgb), 0.18);
+}
+
+.connected-user .avatar {
+  width: 38px;
+  height: 38px;
+}
+
+.connected-status {
+  color: var(--text-secondary);
+}
+
+.canvas {
+  background: var(--surface);
+  grid-template-rows: 88px minmax(0, 1fr) auto;
+}
+
+.peer {
+  justify-self: stretch;
+  margin: 0;
+  padding: 20px 100px 20px 32px;
+  border: 0;
+  border-bottom: 1px solid var(--divider);
+  border-radius: 0;
+  background: var(--surface);
+  gap: 12px;
+}
+
+.peer span {
+  color: var(--text-secondary);
+}
+
+.peer strong {
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+
+.calls-tab {
+  top: 22px;
+  right: 24px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--surface-soft);
+  color: var(--color-white);
+  font-size: 0.8rem;
+}
+
+.messages {
+  gap: 20px;
+  padding: 32px;
+}
+
+.bubble {
+  flex-shrink: 0;
+  max-width: min(76%, 440px);
+  padding: 14px 18px;
+  border-radius: 18px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.bubble.incoming {
+  background: var(--surface-soft);
+}
+
+.bubble.outgoing {
+  background: var(--color-mint);
+  color: var(--on-accent);
+}
+
+.bubble .time,
+.bubble.outgoing .time {
+  color: var(--text-secondary);
+  font-size: 0.65rem;
+}
+
+.bubble.outgoing .time {
+  color: var(--on-accent);
+}
+
+.dock {
+  justify-self: stretch;
+  margin: 0;
+  padding: 20px 32px 28px;
+  border: 0;
+  border-radius: 0;
+  background: var(--surface);
+}
+
+.composer {
+  align-items: center;
+  padding: 6px;
+  border: 1px solid var(--divider);
+  border-radius: 28px;
+  background: var(--surface-soft);
+}
+
+.composer input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  padding: 10px 14px;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.88rem;
+}
+
+.composer input::placeholder {
+  color: var(--text-secondary);
+}
+
+.send {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 22px;
+  background: var(--color-mint);
+  color: var(--on-accent);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover {
+  filter: brightness(0.95);
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--color-mint);
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  body {
+    padding: 12px;
+  }
+
+  .frame {
+    grid-template-columns: 60px 220px minmax(0, 1fr);
+    height: calc(100dvh - 24px);
+  }
+
+  .connected-users {
+    padding-inline: 16px;
+  }
+
+  .messages,
+  .dock {
+    padding: 20px;
+  }
+
+  .peer {
+    padding-left: 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  body {
+    padding: 0;
+  }
+
+  .frame {
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) 56px;
+    grid-template-areas: "users" "canvas" "left";
+  }
+
+  .rail-left {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    border: 0;
+    border-top: 1px solid var(--divider);
+  }
+
+  .settings,
+  .account,
+  .glass {
+    padding: 6px;
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .glass .caption,
+  .meters .meter {
+    display: none;
+  }
+
+  .meters {
+    padding: 0;
+  }
+
+  .lock {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .connected-users {
+    padding: 16px 20px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .app-title {
+    margin-bottom: 16px;
+    font-size: 1.1rem;
+  }
+
+  .app-title span {
+    display: none;
+  }
+
+  .connected-users-note {
+    margin: 4px 0 10px;
+  }
+
+  .connected-users-list {
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 8px;
+  }
+
+  .connected-user {
+    padding: 8px 10px;
+    flex: 0 0 auto;
+  }
+
+  .canvas {
+    grid-template-rows: 76px minmax(0, 1fr) auto;
+  }
+
+  .peer {
+    padding-left: 20px;
+  }
+
+  .calls-tab {
+    top: 16px;
+    right: 16px;
+  }
+
+  .messages {
+    gap: 14px;
+    padding: 20px;
+  }
+
+  .bubble {
+    max-width: 88%;
+  }
+
+  .dock {
+    padding: 12px 16px;
+  }
+}
+
+/* Connected users as separate cards */
+.connected-users-list {
+  gap: 10px;
+}
+
+.connected-users-list .connected-user {
+  padding: 12px 14px;
+  gap: 12px;
+  border: 1px solid var(--divider);
+  border-radius: 14px;
+  background: rgba(var(--bg-rgb), 0.55);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.connected-users-list .connected-user:hover {
+  background: rgba(var(--accent-rgb), 0.14);
+  border-color: rgba(var(--accent-rgb), 0.45);
+}
+
+.connected-users-list .connected-user.is-you {
+  background: rgba(var(--accent-rgb), 0.18);
+  border-color: rgba(var(--accent-rgb), 0.5);
+}
+
+.connected-user-details strong {
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+/* Call buttons in the chat header */
+.call-actions {
+  position: absolute;
+  top: 22px;
+  right: 24px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.call-actions .calls-tab {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.video-tab {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-soft);
+  color: var(--color-white);
+}
+
+.call-actions .icon {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.peer {
+  padding-right: 200px;
+}
+
+@media (max-width: 640px) {
+  .call-actions {
+    top: 16px;
+    right: 16px;
+  }
+}
+
+/* Volume and brightness sliders with visible labels */
+.frame {
+  filter: brightness(var(--ui-brightness, 1));
+}
+
+.meters {
+  gap: 6px;
+  padding: 12px 6px;
+}
+
+.meters .meter {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.meters .side-label {
+  display: block;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+}

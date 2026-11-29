@@ -1,0 +1,82 @@
+body {
+  min-height: 100vh;
+  display: grid;
+  padding: 16px;
+}
+
+.frame {
+  display: grid;
+  grid-template-columns: 80px 220px minmax(0, 1fr) 96px;
+  grid-template-rows: 148px minmax(0, 1fr);
+  grid-template-areas:
+    "left chats chats photo"
+    "left users canvas emojis";
+  width: 100%;
+  height: calc(100vh - 32px);
+  background: var(--color-night);
+  border: 1px solid rgba(162, 167, 181, 0.35);
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: var(--shadow-panel);
+}
+
+.rail-left {
+  grid-area: left;
+  display: grid;
+  grid-template-rows: 148px minmax(0, 1fr) auto auto;
+  background: var(--color-ocean);
+  border-right: 1px solid rgba(162, 167, 181, 0.22);
+}
+
+.chats-bar {
+  grid-area: chats;
+}
+
+.self-photo {
+  grid-area: photo;
+}
+
+.canvas {
+  grid-area: canvas;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 0;
+  min-width: 0;
+  background: var(--color-night);
+}
+
+.emoji-rail {
+  grid-area: emojis;
+}
+
+@media (max-width: 1000px) {
+  .frame {
+    grid-template-columns: 80px minmax(0, 1fr) 96px;
+    grid-template-rows: 148px auto minmax(0, 1fr);
+    grid-template-areas:
+      "left chats photo"
+      "left users emojis"
+      "left canvas emojis";
+  }
+}
+
+@media (max-width: 720px) {
+  body {
+    place-items: stretch;
+    padding: 0;
+  }
+
+  .frame {
+    width: 100%;
+    height: 100vh;
+    border-radius: 0;
+    grid-template-columns: 72px minmax(0, 1fr);
+    grid-template-rows: 120px auto minmax(0, 1fr) 84px;
+    grid-template-areas:
+      "left chats"
+      "left users"
+      "left canvas"
+      "photo emojis";
+  }
+}
